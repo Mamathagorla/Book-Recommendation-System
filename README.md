@@ -4,9 +4,9 @@ This project analyzes user–book interaction data and provides personalized boo
 
 The project also includes an interactive Streamlit web application that allows users to explore the dataset, visualize insights, and generate recommendations dynamically.
 
-🚀 ##Features
+##🚀 Features
 
-📊 ###Dataset Overview
+📊 Dataset Overview
 
 View dataset statistics (Books, Ratings, Users)
 
