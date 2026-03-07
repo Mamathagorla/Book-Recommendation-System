@@ -74,8 +74,8 @@ Book-Recommendation-System
 ## ⚙️ Installation
 ### 1️⃣ Clone the repository
 git clone https://github.com/YOUR_USERNAME/Book-Recommendation-System.git
-### cd Book-Recommendation-System
-2️⃣ Create a virtual environment
+ cd Book-Recommendation-System
+### 2️⃣ Create a virtual environment
 python -m venv .venv
 
 Activate environment:
