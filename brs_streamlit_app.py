@@ -1,4 +1,5 @@
-
+#The virtual env is  .venv313\Scripts\activate
+#Run- Streamlit run brs_streamlit_app.py
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -16,12 +17,11 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.model_selection import train_test_split
 from sklearn import preprocessing
 from scipy.sparse.linalg import svds
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 #Setting up streamlit page
 st.set_page_config(
     page_title="Book Recommendation System",
-    page_icon="",
+    page_icon="✨",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -31,7 +31,7 @@ st.caption("Popularity Collaborative Filtering (Cosine/KNN/SVD) Content-based (T
 #Helpers
 @st.cache_data(show_spinner=False)
 def read_csv_safely(file_or_path):
-  """read csv file uploaded or locla path"""
+  #read csv file uploaded or locla path
   if file_or_path is None:
     return None
   return pd.read_csv(file_or_path)
@@ -68,6 +68,9 @@ def build_merged_df(df_books,df_ratings,df_users):
   df_ratings.columns = df_ratings.columns.str.lower().str.replace("-", "_")
   df_users.columns = df_users.columns.str.lower().str.replace("-", "_")
   
+  #We used "ON" not "JOIN" to merge because,
+  # on-> merges  based on columns, here isbn anduser-id are columms not index
+  # join->merges based on index values, for that again we hav to onvert these isbn,user-id into index val
   merged_df=pd.merge(df_users,df_ratings,on="user_id")
   merged_df=pd.merge(merged_df,df_books,on="isbn")
 
@@ -98,7 +101,7 @@ def build_merged_df(df_books,df_ratings,df_users):
   #Fixing mismatched rows
   for idx in[906829,913994,946370,946371]:
     if idx in merged_df.index and "year_of_publication" in merged_df.columns:
-      replace_values(merged_df,idx,"year_of_publication","book_author","Book-Title","Publisher")
+      replace_values(merged_df,idx,"year_of_publication","book_author","Book-Title","publisher")
 
   #Converting yr of publi into int
   if "year_of_publication" in merged_df.columns:
@@ -191,6 +194,7 @@ def build_svd_model(merged_df,min_interactions=50,k_factors=15,test_size=0.20,ra
     return None
   le=preprocessing.LabelEncoder()
   le.fit(merged_df["book_title"].unique())
+
   train_df, test_df = train_test_split(
     interactions_full,
     test_size=float(test_size),
@@ -201,34 +205,33 @@ def build_svd_model(merged_df,min_interactions=50,k_factors=15,test_size=0.20,ra
   test_df=test_df.copy()
   train_df["book_title"]=le.transform(train_df["book_title"])
   test_df["book_title"]=le.transform(test_df["book_title"])
+
   users_items_pivot_df=train_df.pivot(index="user_id",columns="book_title",values="book_rating").fillna(0)
   users_items=users_items_pivot_df.values
-
-  if users_items.shape[0] < 2 or users_items.shape[1] < 2:
-    return None
-
   users_ids=list(users_items_pivot_df.index)
+
   k=int(min(k_factors,min(users_items.shape)-1))
   if k<2:
     return None
+  
   U,sigma,Vt=svds(users_items,k=k)
   sigma=np.diag(sigma)
   all_user_pred=np.dot(np.dot(U,sigma),Vt)
   preds_df=pd.DataFrame(all_user_pred,columns=users_items_pivot_df.columns,index=users_ids).transpose()
   return {"le":le,"pred_df":preds_df}
+
 def recommend_svd_for_user(svd_obj,merged_df,user_id,topn=10):
   le=svd_obj["le"]
   preds_df=svd_obj["pred_df"]
-
-  user_id = int(user_id)
   
   if user_id not in preds_df.columns:
     return None
+  
   already=merged_df.loc[merged_df["user_id"]==user_id,"book_title"].dropna().astype(str).unique().tolist()
-  users_preds=preds_df[user_id].sort_values(ascending=False).reset_index()
-  users_preds.columns=["book_title_id","recStrength"]
-  users_preds["book_title"]=le.inverse_transform(users_preds["book_title_id"].astype(int))
-  recs=users_preds[~users_preds["book_title"].isin(already)].head(int(topn))
+  user_preds=preds_df[user_id].sort_values(ascending=False).reset_index()
+  user_preds.columns=["book_title_id","recStrength"]
+  user_preds["book_title"]=le.inverse_transform(user_preds["book_title_id"].astype(int))
+  recs=user_preds[~user_preds["book_title"].isin(already)].head(int(topn))
   return recs[["book_title","recStrength"]]
 
 #Steamlit sidebar-Data Input
@@ -238,6 +241,7 @@ st.sidebar.write("Upload Books.csv, Users.csv, Ratings.csv to proceed")
 books_file = st.sidebar.file_uploader("Upload Books.csv", type=['csv'])
 ratings_file = st.sidebar.file_uploader("Upload Ratings.csv", type=['csv'])
 users_file = st.sidebar.file_uploader("Upload Users.csv", type=['csv'])
+
 
 st.sidebar.divider()
 use_local = st.sidebar.checkbox("Use Local CSVs from a folder (if not uploading)", value=False)
@@ -260,7 +264,6 @@ users_src = get_local_or_uploaded(users_file, 'Users.csv')
 
 # Initialize merged_df to None to ensure it's always defined
 merged_df = None
-
 if books_src is  None or ratings_src is  None or users_src is  None:
   st.info("Please upload **Books.csv**, **Ratings.csv**, and **Users.csv** to from the sidebar (or enable local loading).")
   st.stop()
@@ -272,10 +275,8 @@ else:
   df_books.columns = df_books.columns.str.lower()
   df_ratings.columns = df_ratings.columns.str.lower()
   df_users.columns = df_users.columns.str.lower()
-
-  st.write("Books:", type(df_books))
-  st.write("Ratings:", type(df_ratings))
-  st.write("Users:", type(df_users))
+  
+  st.success("Files uploaded successfully")
 
   with st.spinner("Preparing merged dataset...."):
     merged_df = build_merged_df(df_books, df_ratings, df_users)
@@ -323,10 +324,8 @@ with tab1:
 #With tab2
 with tab2:
       st.header("Exploratory Data Analysis (EDA)")
-      colA, colB = st.columns(2)
-      colC, colD = st.columns(2)
-      with colA:
-          if "age" in merged_df.columns:
+      
+      if "age" in merged_df.columns:
             st.subheader("**Age distribution**")
             df_users['age'] = pd.to_numeric(df_users['age'], errors='coerce')
             df_users = df_users[(df_users['age']>=5) & (df_users['age']<=90)]
@@ -337,11 +336,10 @@ with tab2:
             plt.ylabel("Count of Users")
             plt.xlim(xmin=0)
             st.pyplot(fig, clear_figure=True)
-          else:
+      else:
             st.info("No age column found")
-
-      with colB:
-          if "year_of_publication" in merged_df.columns:
+      
+      if "year_of_publication" in merged_df.columns:
             st.markdown("**Year of publication distribution (yeaars > 1800)**")
             fig = plt.figure()
             y = merged_df[merged_df['year_of_publication'] > 1800]['year_of_publication']
@@ -351,24 +349,23 @@ with tab2:
               plt.xlabel("Year of Publication")
               plt.ylabel("Count of Books")
               st.pyplot(fig, clear_figure=True)
-            else:
+      else:
               st.info("year_of_publication column not found")
-
-      with colC:   
-            st.markdown("**Ratings distribution**")
-            fig = plt.figure()
-            rating_counts = merged_df['book_rating'].value_counts().sort_index()
-            sns.barplot(x=rating_counts.index, y=rating_counts.values)
-            plt.xlabel('Rating')
-            plt.ylabel('Number of ratings')
-            st.pyplot(fig, clear_figure=True)
-
-      with colD:
-            if 'country' in merged_df.columns:
-              st.markdown("**Top 10 countries**")
-              vc = merged_df['country'].value_counts().head(10).reset_index()
-              vc.columns = ['Country', 'Count']
-              st.dataframe(vc)
+      
+      st.markdown("**Ratings distribution**")
+      fig = plt.figure()
+      rating_counts = merged_df['book_rating'].value_counts().sort_index()
+      sns.barplot(x=rating_counts.index, y=rating_counts.values)
+      plt.xlabel('Rating')
+      plt.ylabel('Number of ratings')
+      st.pyplot(fig, clear_figure=True)
+            
+      st.markdown("**Top 10 countries**")
+      fig=plt.figure()
+      country_count=merged_df['country'].value_counts().head(10)
+      plt.pie(country_count.values, labels=country_count.index, autopct='%1.1f%%', startangle=140)
+      plt.axis('equal')
+      st.pyplot(fig, clear_figure=True)
 
 #With tab3              
 with tab3:
@@ -445,23 +442,26 @@ with tab4:
 
       if st.button("Run SVD Training and predict",type="primary"):
         with st.spinner("Training SVD model and building prediction matrix..."):
-          svd_obj=build_svd_model(merged_df,min_interactions=min_interactions,k_factors=k_factors)
-
-          st.session_state["svd_model"] = svd_obj
-        st.success("Model trained successfully!")
+          #svd_obj=build_svd_model(merged_df,min_interactions=min_interactions,k_factors=k_factors)
           
-      if "svd_model" in st.session_state:
-            svd_obj = st.session_state["svd_model"]
-
-            if svd_obj is None:
-              st.error("Not enough data after filtering to build SVD model. Reduce thresholds or check dataset.")
+          st.session_state.svd_obj = build_svd_model(
+            merged_df,
+            min_interactions=min_interactions,
+            k_factors=k_factors
+        )
+      if "svd_obj" in st.session_state and st.session_state.svd_obj is not None:
+        svd_obj = st.session_state.svd_obj
+        
+        if svd_obj is None:
+          st.error("Not enough data after filtering to build SVD model. Reduce thresholds or check dataset.")
+        else:
+          user_list=sorted(list(set(svd_obj["pred_df"].columns.tolist())))
+          user_id=st.selectbox("select a user_id (from trained users",options=user_list)
+          if st.button("Get recommendation for thsi user"):
+            recs=recommend_svd_for_user(svd_obj,merged_df,user_id,topn=topn)
+            if recs is None:
+              st.warning("User not found in SVD prediction matrix.")
             else:
-              user_list=sorted(list(set(svd_obj["pred_df"].columns.tolist())))
-              user_id=st.selectbox("select a user_id (from trained users",options=user_list)
-              if st.button("Get recommendation for thsi user"):
-                recs=recommend_svd_for_user(svd_obj,merged_df,user_id,topn=topn)
-                if recs is None:
-                  st.warning("User not found in SVD prediction matrix.")
-                
-st.divider()
-st.caption("Tip:If your dataset is very large icrease thresholds(active users/popular books) to speed up similarity computations")
+              st.dataframe(recs)
+      st.divider()
+      st.caption("Tip: If your dataset is very large increase thresholds (active users/popular books) to speed up similarity computations")
