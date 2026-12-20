@@ -119,9 +119,9 @@ SVD	Model-based CF	Matrix factorization to learn latent features
 
 This project demonstrates how different recommendation techniques perform on a large dataset containing 1M+ book ratings and shows how machine learning can be used to build personalized recommendation systems.
 
-## 👩‍💻 Author
 
-Mamatha Gorla
 
-## GitHub:
-https://github.com/Mamathagorla/Book-Recommendation-System
+## Live Demo
+
+Try the Book Recommendation System here:
+https://book-recommender-syst.streamlit.app/
