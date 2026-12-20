@@ -1,127 +1,102 @@
-# Book-Recommendation-System
-A Machine Learning–powered Book Recommendation System built using Python, Scikit-Learn, and Streamlit.
-This project analyzes user–book interaction data and provides personalized book recommendations using multiple recommendation techniques including Popularity-Based Filtering, Collaborative Filtering, Matrix Factorization (SVD), and Content-Based Recommendation (TF-IDF).
+# Book Recommendation System
 
-The project also includes an interactive Streamlit web application that allows users to explore the dataset, visualize insights, and generate recommendations dynamically.
+An interactive machine-learning application that explores book-rating data and recommends books using popularity-based ranking and collaborative filtering.
 
-## 🚀 Features
+**Live demo:** https://book-recommender-syst.streamlit.app/
 
-## 📊 Dataset Overview
+## Features
 
-View dataset statistics (Books, Ratings, Users)
+- **Dataset overview:** inspect the Books, Ratings, and Users datasets, sample records, duplicates, missing values, and unique-value counts.
+- **Exploratory data analysis:** explore user-age, publication-year, rating, and country distributions.
+- **Popularity-based recommendations:** rank books by average rating, with an adjustable minimum-rating threshold.
+- **Collaborative filtering:** find similar books using cosine similarity and K-Nearest Neighbors (KNN).
+- **SVD recommendations:** use matrix factorization to learn latent user-book preferences and generate recommendations for a selected user.
 
-Inspect sample records
+## Tech Stack
 
-## 🔎 Exploratory Data Analysis (EDA)
+- Python
+- Streamlit
+- Pandas and NumPy
+- Scikit-learn
+- SciPy
+- Matplotlib and Seaborn
 
-Age distribution of users
+## Project Structure
 
-Publication year distribution
-
-Ratings distribution
-
-Top countries with users
-
-## ⭐ Popularity-Based Recommendation
-
-Suggests books with the highest number of ratings
-
-Adjustable minimum ratings threshold
-
-## 🤝 Collaborative Filtering
-
-Cosine Similarity
-
-K-Nearest Neighbors (KNN)
-
-## 🧠 Matrix Factorization
-
-SVD (Singular Value Decomposition) for latent feature learning
-
-## 💻 Interactive Dashboard
-
-Built using Streamlit
-
-Allows real-time recommendation generation
-
-## 🛠️ Technologies Used
-
-Python
-
-Pandas
-
-NumPy
-
-Scikit-learn
-
-SciPy
-
-Matplotlib
-
-Seaborn
-
-Streamlit
-
-## 📂 Project Structure
-Book-Recommendation-System
-│
-├── brs_streamlit_app.py      # Streamlit application
-├── requirements.txt          # Python dependencies
-├── README.md                 # Project documentation
-├── images                    # Screenshots of app (optional)
+```text
+Book-Recommendation-System/
+├── brs_streamlit_app.py
+├── requirements.txt
+├── README.md
 └── .gitignore
+```
 
-## ⚙️ Installation
+## Run Locally
 
-### 1️⃣ Clone the repository
-git clone https://github.com/YOUR_USERNAME/Book-Recommendation-System.git
- cd Book-Recommendation-System
+### 1. Clone the repository
 
-### 2️⃣ Create a virtual environment
+```bash
+git clone https://github.com/Mamathagorla/Book-Recommendation-System.git
+cd Book-Recommendation-System
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
 python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-Activate environment:
-Windows:
-  .venv\Scripts\activate
-Mac/Linux:
-   source .venv/bin/activate
-### 3️⃣ Install dependencies
-pip install -r requirements.txt
-### ▶️ Run the Application
-Start the Streamlit app:
+** macOS / Linux:**
 
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Start the app
+
+```bash
 streamlit run brs_streamlit_app.py
+```
 
-The application will open in your browser:
+Open the local URL shown in the terminal (usually http://localhost:8501).
 
-http://localhost:8501
+## Dataset Input
 
-## Example sections:
+The application expects these three CSV files:
 
-Dataset Overview
+- `Books.csv`
+- `Ratings.csv`
+- `Users.csv`
 
-EDA Visualizations
+Upload all three files using the **Data Input** section in the app's sidebar. The deployed demo also requires users to upload the files; it does not automatically read files from your computer.
 
-Popularity-Based Recommendations
+## Recommendation Methods
 
-Collaborative Filtering
+| Method | Approach | What it does |
+|---|---|---|
+| Popularity-based | Rating statistics | Ranks books using average ratings and rating counts |
+| Cosine similarity | Memory-based collaborative filtering | Finds books with similar user-rating patterns |
+| KNN | Nearest-neighbour collaborative filtering | Finds books close to a selected book in rating space |
+| SVD | Matrix-factorization collaborative filtering | Learns latent patterns from user-book interactions |
 
-SVD Recommendations
+## Notes
 
-## 🧠 Recommendation Algorithms Used
-Algorithm	Type	Description
-Popularity-Based	Non-personalized	Recommends books with highest ratings
-Cosine Similarity	Memory-based CF	Measures similarity between book vectors
-KNN	Collaborative Filtering	Finds nearest similar books/users
-SVD	Model-based CF	Matrix factorization to learn latent features
+- The full datasets and collaborative-filtering calculations can require substantial memory. Large uploads or model calculations may be slow or exceed the resources available on a free hosting tier.
+- The SVD model is trained when requested from the **Recommend** tab.
+- This project demonstrates data cleaning, exploratory analysis, recommendation algorithms, and deployment of a Streamlit machine-learning application.
 
-## 📈 Outcome
+## Author
 
-This project demonstrates how different recommendation techniques perform on a large dataset containing 1M+ book ratings and shows how machine learning can be used to build personalized recommendation systems.
+**Mamatha Gorla**
 
-
-
-## Live Demo
-
-Try the Book Recommendation System here:
-https://book-recommender-syst.streamlit.app/
+[GitHub](https://github.com/Mamathagorla)
