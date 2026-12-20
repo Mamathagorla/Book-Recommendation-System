@@ -72,25 +72,22 @@ Book-Recommendation-System
 └── .gitignore
 
 ## ⚙️ Installation
+
 ### 1️⃣ Clone the repository
 git clone https://github.com/YOUR_USERNAME/Book-Recommendation-System.git
  cd Book-Recommendation-System
+
 ### 2️⃣ Create a virtual environment
 python -m venv .venv
 
 Activate environment:
-
 Windows:
-
-.venv\Scripts\activate
-
+  .venv\Scripts\activate
 Mac/Linux:
-
-source .venv/bin/activate
+   source .venv/bin/activate
 ### 3️⃣ Install dependencies
 pip install -r requirements.txt
 ### ▶️ Run the Application
-
 Start the Streamlit app:
 
 streamlit run brs_streamlit_app.py
