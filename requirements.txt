@@ -1,6 +1,7 @@
-Streamlit
-pandas
-numpy== 1.26.4
+streamlit
+pandas==2.2.3
+numpy==1.26.4
 matplotlib
 scikit-learn
 seaborn
+scipy

@@ -26,7 +26,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 st.title("Book Recomendation System")
-st.caption("Popularity Collaborative Filtering (Cosine/KNN/SVD) Content-based (TF-IDF)")
+st.caption("Popularity Collaborative Filtering (Cosine/KNN/SVD)")
 
 #Helpers
 @st.cache_data(show_spinner=False)
@@ -51,14 +51,27 @@ def missing_values(df):
   return pd.concat([val,per],axis=1,keys=["missing values","percentage of missingvalues"])
 
 #Replace values function
-def replace_values(df,index,column1,column2,column3,column4):
-  temp=df.loc[index,column1]
-  df.loc[index,column1]=df.loc[index,column2]
-  try:
-    df.loc[index,column2]=str(df.loc[index,column3]).split(";")[1]
-  except Exception:
-    pass
-  df.loc[index,column4]=temp
+
+def replace_values(df, index, column1, column2, column3, column4):
+    # Store the original value
+    temp = df.loc[index, column1]
+
+    # Allow mixed data types in columns being modified
+    for col in [column1, column2, column4]:
+        df[col] = df[col].astype(object)
+
+    # Correct misplaced values
+    df.loc[index, column1] = df.loc[index, column2]
+
+    try:
+        df.loc[index, column2] = str(
+            df.loc[index, column3]
+        ).split(";")[1]
+    except (IndexError, AttributeError):
+        pass
+
+    df.loc[index, column4] = temp
+
 
 #Building merged df
 @st.cache_data(show_spinner=False) #This line will store the input instead of re-running the files again, this works if i\p is unchanged 
