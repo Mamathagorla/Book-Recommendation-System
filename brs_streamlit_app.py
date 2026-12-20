@@ -21,7 +21,7 @@ from scipy.sparse.linalg import svds
 #Setting up streamlit page
 st.set_page_config(
     page_title="Book Recommendation System",
-    page_icon="✨",
+    page_icon="📚",
     layout="wide",
     initial_sidebar_state="expanded",
 )
