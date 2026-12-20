@@ -101,7 +101,7 @@ def build_merged_df(df_books,df_ratings,df_users):
   #Fixing mismatched rows
   for idx in[906829,913994,946370,946371]:
     if idx in merged_df.index and "year_of_publication" in merged_df.columns:
-      replace_values(merged_df,idx,"year_of_publication","book_author","Book-Title","publisher")
+      replace_values(merged_df,idx,"year_of_publication","book_author","book_title","publisher")
 
   #Converting yr of publi into int
   if "year_of_publication" in merged_df.columns:
